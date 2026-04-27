@@ -21,9 +21,7 @@ def dotty(dictionary=None, no_list=False):
     :param bool no_list: If set to True then numeric keys will NOT be converted to list indices
     :return: Dotty instance
     """
-    if dictionary is None:
-        dictionary = {}
-    return Dotty(dictionary, separator='.', esc_char='\\', no_list=no_list)
+    pass
 
 
 class Dotty:
@@ -85,20 +83,7 @@ class Dotty:
             :param data: Portion of dictionary to operate on
             :return bool: Predicate of key existence
             """
-            it = items.pop(0)
-            if it.isdigit():
-                idx = int(it)
-                if idx < len(data):
-                    if items:
-                        return search_in(items, data[idx])
-                    else:
-                        return data[idx]
-                else:
-                    return False
-
-            if items and it in data:
-                return search_in(items, data[it])
-            return it in data
+            pass
 
         return search_in(self._split(item), self._data)
 
@@ -118,15 +103,7 @@ class Dotty:
         :return: Converted or unchanged item
         :rtype: any type
         """
-        data_types = [type(i) for i in data.keys()]
-        for t in set(data_types):
-            try:
-                if t(item) in data:
-                    item = t(item)
-                    return item
-            except ValueError:
-                pass
-        return item
+        pass
 
     @lru_cache(maxsize=32)  # noqa: B019  # TODO: find a workaround for B019
     def __getitem__(self, item):
@@ -138,26 +115,7 @@ class Dotty:
             :return: Value from dictionary
             :raises KeyError: If key does not exist
             """
-            it = items.pop(0)
-            if isinstance(data, list) and it.isdigit() and not self.no_list:
-                it = int(it)
-            elif it not in data and isinstance(data, dict):
-                it = self._find_data_type(it, data)
-            elif isinstance(data, list) and ':' in it and not self.no_list:
-                # TODO: fix C417 Unnecessary use of map - use a generator expression instead.
-                list_slice = slice(*map(lambda x: None if x == '' else int(x), it.split(':')))  # noqa: C417
-                if items:
-                    return [get_from(items.copy(), x) for x in data[list_slice]]
-                else:
-                    return data[list_slice]
-            try:
-                data = data[it]
-            except TypeError:
-                raise KeyError("List index must be an integer, got {}".format(it))
-            if items and data is not None:
-                return get_from(items, data)
-            else:
-                return data
+            pass
 
         return get_from(self._split(item), self._data)
 
@@ -168,32 +126,7 @@ class Dotty:
             :param list items: List of dictionary keys
             :param data: Portion of dictionary to operate on
             """
-            it = items.pop(0)
-            if items:
-
-                if items[0].isdigit():
-                    next_item = []
-                else:
-                    next_item = {}
-
-                if it.isdigit():
-                    it = int(it)
-                    try:
-                        if not data[it]:
-                            data[it] = next_item
-                    except IndexError:
-                        self.set_list_index(data, it, next_item)
-                    set_to(items, data[it])
-                else:
-                    if not data.get(it):
-                        data[it] = next_item
-                    set_to(items, data[it])
-
-            else:
-                if it.isdigit():
-                    self.set_list_index(data, it, value)
-                else:
-                    data[it] = value
+            pass
 
         set_to(self._split(key), self._data)
 
@@ -206,10 +139,7 @@ class Dotty:
         :param index: String or Int of target index
         :param value: Target value to put under index
         """
-        for _ in range(len(data), int(index) + 1):
-            data.append(None)
-        else:
-            data[int(index)] = value
+        pass
 
     def __delitem__(self, key):
         def del_key(items, data):
@@ -219,13 +149,7 @@ class Dotty:
             :param data: Portion of dictionary to operate on
             :raises KeyError: If key does not exist
             """
-            it = items.pop(0)
-            if it.isdigit():
-                it = int(it)
-            if items:
-                del_key(items, data[it])
-            else:
-                del data[it]
+            pass
 
         del_key(self._split(key), self._data)
 
@@ -234,7 +158,7 @@ class Dotty:
 
         :return: Dotty instance
         """
-        return dotty(self._data.copy())
+        pass
 
     @staticmethod
     def fromkeys(seq, value=None):
@@ -246,7 +170,7 @@ class Dotty:
         :param value: Value which is set to each element of the dictionary
         :return: Dotty instance
         """
-        return dotty(dict.fromkeys(seq, value))
+        pass
 
     def get(self, key, default=None):
         """Get value from deep key or default if key does not exist.
@@ -258,10 +182,7 @@ class Dotty:
         :param Any default: Default value if deep key does not exist
         :return: Any or default value
         """
-        try:
-            return self.__getitem__(key)
-        except (KeyError, IndexError):
-            return default
+        pass
 
     def pop(self, key, default=None):
         """Pop key from Dotty.
@@ -274,18 +195,7 @@ class Dotty:
         :raises KeyError: If key does not exist and default has not been provided
         :return: Any or default value
         """
-
-        def pop_from(items, data):
-            it = items.pop(0)
-            if it not in data:
-                return default
-            if items:
-                data = data[it]
-                return pop_from(items, data)
-            else:
-                return data.pop(it, default)
-
-        return pop_from(self._split(key), self._data)
+        pass
 
     def setdefault(self, key, default=None):
         """Get key value if exist otherwise set default value under given key
@@ -298,11 +208,7 @@ class Dotty:
         :param Any default: Default value for not existing key
         :return: Value under given key or default
         """
-        try:
-            return self.__getitem__(key)
-        except KeyError:
-            self.__setitem__(key, default)
-            return default
+        pass
 
     def to_dict(self):
         """Return wrapped dictionary.
@@ -311,7 +217,7 @@ class Dotty:
 
         :return dict: Wrapped dictionary
         """
-        return json.loads(self.to_json())
+        pass
 
     def to_json(self):
         """Return wrapped dictionary as json string.
@@ -320,7 +226,7 @@ class Dotty:
 
         :return str: Wrapped dictionary as json string
         """
-        return json.dumps(self._data, cls=DottyEncoder)
+        pass
 
     def _split(self, key):
         """Split dot notated chain of keys.
@@ -330,20 +236,7 @@ class Dotty:
         :param str key: Single key or chain of keys
         :return list: List of keys
         """
-        if not isinstance(key, str):
-            return [key]
-        esc_stamp = (self.esc_char + self.separator, '<#esc#>')
-        skp_stamp = ('\\' + self.esc_char + self.separator, '<#skp#>' + self.separator)
-
-        stamp_esc = ('<#esc#>', self.separator)
-        stamp_skp = ('<#skp#>', self.esc_char)
-
-        key = key.replace(*skp_stamp).replace(*esc_stamp)
-        keys = key.split(self.separator)
-        for i, k in enumerate(keys):
-            keys[i] = k.replace(*stamp_esc).replace(*stamp_skp)
-
-        return keys
+        pass
 
 
 class DottyEncoder(json.JSONEncoder):
@@ -356,7 +249,4 @@ class DottyEncoder(json.JSONEncoder):
 
         :return: Serializable data
         """
-        if hasattr(obj, '_data'):
-            return obj._data
-        else:
-            return json.JSONEncoder.default(self, obj)
+        pass
